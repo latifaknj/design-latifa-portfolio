@@ -1,0 +1,43 @@
+
+content:
+  - name: projects
+    label: Portfolio Projects
+    type: collection
+    path: content/projects
+    fields:
+      - name: title
+        label: Project Title
+        type: string
+      - name: category
+        label: Category
+        type: select
+        options:
+          values:
+            - Branding
+            - Social Media
+            - Editorial
+            - Educational
+            - Exhibition
+            - Other
+      - name: year
+        label: Year
+        type: string
+      - name: role
+        label: My Role
+        type: string
+      - name: client
+        label: Client
+        type: string
+      - name: description
+        label: Project Description
+        type: text
+      - name: cover
+        label: Cover Image
+        type: image
+      - name: tools
+        label: Tools Used
+        type: string
+
+media:
+  input: images/projects
+  output: /images/projects
