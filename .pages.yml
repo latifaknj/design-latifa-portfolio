@@ -2,22 +2,29 @@
 content:
   - name: projects
     label: Portfolio Projects
-    type: collection
-    path: content/projects
+    type: file
+    path: content/projects.json
+    format: json
+    list: true
     fields:
-      - name: title
-        label: Project Title
+      - name: slug
+        label: Project Slug
         type: string
-      - name: category
+        required: true
+      - name: name
+        label: Project Name
+        type: string
+        required: true
+      - name: cat
         label: Category
         type: select
         options:
           values:
             - Branding
-            - Social Media
             - Editorial
-            - Educational
             - Exhibition
+            - Social Media
+            - Educational
             - Other
       - name: year
         label: Year
@@ -28,16 +35,32 @@ content:
       - name: client
         label: Client
         type: string
-      - name: description
-        label: Project Description
+      - name: desc
+        label: Short Description
         type: text
-      - name: cover
-        label: Cover Image
-        type: image
+      - name: overview
+        label: Project Overview
+        type: text
+      - name: objective
+        label: Objective
+        type: text
+      - name: process
+        label: Creative Process
+        type: text
+      - name: outcome
+        label: Final Outcome
+        type: text
       - name: tools
         label: Tools Used
         type: string
+      - name: images
+        label: Project Gallery
+        type: image
+        options:
+          multiple: { max: 12 }
+          unique: true
 
 media:
   input: images/projects
   output: /images/projects
+
