@@ -206,19 +206,33 @@ body{--bg:#F5EFE3;--ink:#49382F;--mute:#756355;--acc:#A5654A;--card:#EADFCB;--li
 <div class="tools"><button class="tg" id="tt" aria-pressed="false">Light mode</button><button class="menu" id="mb" aria-expanded="false">Menu</button></div>
 <nav id="nv"><a href="#home" data-p="home">Home</a><a href="#works" data-p="works">Works</a><a href="#about" data-p="about">About</a><a href="#contact" data-p="contact">Contact</a></nav></div></header>
 <main id="app" class="wrap"></main>
-<div class="wrap"><footer><span>design.latifa — A little space for visual stories.</span><span>Prototype: all projects, categories and images are placeholders.</span></footer></div>
+<div class="wrap"><footer><span>design.latifa — A little space for visual stories.</span><span>Projects and categories are managed through Pages CMS.</span></footer></div>
 <div class="lb" id="lb" role="dialog" aria-label="Image gallery"><button class="x" id="lx">Close</button><button class="p" id="lp">Previous</button><div class="fr" id="lf"></div><button class="n" id="ln">Next</button><div class="ct" id="lc"></div></div>
 <script>
 /* EDIT HERE: replace placeholder text, categories and add your own images.
    images: ["data:image/jpeg;base64,..."] (up to 4 per project). Empty = placeholder frame. */
-const PROJECTS=[
+let PROJECTS=[
 {slug:"pure-skn",name:"PURE SKN",cat:"Branding",year:"Year",role:"Role",client:"Client",desc:"Project description placeholder. Replace with your own text.",images:[]},
 {slug:"best-smile",name:"BEST SMILE",cat:"Branding",year:"Year",role:"Role",client:"Client",desc:"Project description placeholder. Replace with your own text.",images:[]},
 {slug:"dentisia-magazine",name:"DENTISIA MAGAZINE",cat:"Editorial",year:"Year",role:"Role",client:"Client",desc:"Project description placeholder. Replace with your own text.",images:[]},
 {slug:"galeri-bulaksumur",name:"GALERI BULAKSUMUR",cat:"Exhibition",year:"Year",role:"Role",client:"Client",desc:"Project description placeholder. Replace with your own text.",images:[]},
 {slug:"educational-content",name:"EDUCATIONAL CONTENT",cat:"Social Media",year:"Year",role:"Role",client:"Client",desc:"Project description placeholder. Replace with your own text.",images:[]}];
 const D={objective:"Objective placeholder. What was this project meant to achieve?",process:"Creative process placeholder. Describe research, sketches and iterations.",outcome:"Final outcome placeholder. Describe the finished work.",tools:"Software or tools"};
-PROJECTS.forEach(p=>{p.overview=p.overview||p.desc;for(const k in D)p[k]=p[k]||D[k]});
+function normalizeProjects(items){
+ return items.map(p=>({
+  ...p,
+  name:p.name||"Untitled project",
+  slug:p.slug||String(p.name||"untitled-project").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),
+  cat:p.cat||"Uncategorized",
+  year:p.year||"—",
+  role:p.role||"Graphic Designer",
+  client:p.client||"",
+  desc:p.desc||p.overview||"",
+  overview:p.overview||p.desc||"",
+  images:Array.isArray(p.images)?p.images:[]
+ })).map(p=>{for(const k in D)p[k]=p[k]||D[k];return p});
+}
+PROJECTS=normalizeProjects(PROJECTS);
 const FEATURED="pure-skn",F=()=>PROJECTS.find(p=>p.slug==FEATURED)||PROJECTS[0];
 const ME={bio:"Biography placeholder. Write a few lines about yourself and how you work.",philosophy:"Design philosophy placeholder. What should your design do for the people who see it?",
 experience:[{t:"Role or position",o:"Organization",y:"Year – Year"},{t:"Role or position",o:"Organization",y:"Year – Year"}],
@@ -361,7 +375,20 @@ function route(){const h=(location.hash||"#home").slice(1),p=PROJECTS.find(x=>x.
  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.p==(p?"works":v)));
  document.title=(p?p.name+" — ":"")+"design.latifa";
  const cf=$("#cf");if(cf)initForm(cf)}
-addEventListener("hashchange",route);route();
+addEventListener("hashchange",route);
+async function loadProjects(){
+ try{
+  const response=await fetch("./content/projects.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Could not load content/projects.json ("+response.status+")");
+  const data=await response.json();
+  if(!Array.isArray(data))throw new Error("projects.json must contain an array of projects");
+  if(data.length)PROJECTS=normalizeProjects(data);
+ }catch(error){
+  console.warn("Using the built-in sample projects because the CMS data could not be loaded:",error);
+ }
+ route();
+}
+loadProjects();
 app.addEventListener("click",e=>{const f=e.target.closest("[data-f]"),g=e.target.closest("[data-g]");
  if(f)setFilter(f.dataset.f);
  if(g){const h=location.hash.slice(1),pp=PROJECTS.find(x=>x.slug==h);lb={p:pp,i:+g.dataset.g,n:Math.max(5,pp.images.length)};show();$("#lb").classList.add("on")}});
