@@ -52,7 +52,13 @@ nav a:hover,nav a.on{color:var(--ink)}nav a:hover::after,nav a.on::after{transfo
 .page-t{overflow-wrap:anywhere;font-size:clamp(36px,7.4vw,112px);padding-top:clamp(40px,7vw,90px);margin-bottom:28px}
 .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;margin:36px 0}
 .meta dt{font-size:13px;color:var(--mute)}.meta dd{margin:2px 0 0;font-family:var(--serif);font-size:22px}
-.cover{aspect-ratio:16/9;background:var(--card)}
+/* Project detail media: preserve each artwork's original proportions.
+   Work-card and homepage thumbnails keep their existing editorial crops. */
+.cover{aspect-ratio:auto;background:var(--card)}
+.cover button{aspect-ratio:auto!important;height:auto;overflow:hidden}
+.cover .ph,.gal:not(.cover) .ph{height:auto;min-height:0;display:block;overflow:hidden}
+.cover .ph img,.gal:not(.cover) .ph img{position:static;inset:auto;display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+.gal:not(.cover) button>div{aspect-ratio:auto!important;height:auto}
 .two{display:grid;grid-template-columns:repeat(12,1fr);gap:28px}.two>*:first-child{grid-column:1/5}.two>*:last-child{grid-column:6/12}
 .two h2{font-size:clamp(30px,3.4vw,46px)}.two p{margin:0 0 1em;color:var(--mute);max-width:56ch}
 .gal button{display:block;width:100%;background:var(--card);overflow:hidden;cursor:zoom-in}
