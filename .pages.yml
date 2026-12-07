@@ -60,17 +60,81 @@ content:
           multiple: { max: 12 }
           unique: true
 
-          const ME={
-  bio:"...",
-  philosophy:"...",
-  experience:[...],
-  software:[...],
-  interests:[...],
-  contact:{...},
-  socials:[...],
-  collabs:[...],
-  note:"..."
-};
+          - name: about
+    label: About Me
+    type: file
+    path: content/about.json
+    format: json
+    fields:
+      - name: bio
+        label: Biography
+        type: text
+      - name: philosophy
+        label: Design Philosophy
+        type: text
+      - name: experience
+        label: Experience
+        type: object
+        list: true
+        fields:
+          - name: t
+            label: Role / Position
+            type: string
+          - name: o
+            label: Organization
+            type: string
+          - name: y
+            label: Year
+            type: string
+      - name: software
+        label: Software
+        type: string
+        list: true
+      - name: interests
+        label: Interests
+        type: string
+        list: true
+      - name: collabs
+        label: Collaborations
+        type: string
+        list: true
+      - name: note
+        label: Personal Note
+        type: text
+
+  - name: contact
+    label: Contact Settings
+    type: file
+    path: content/contact.json
+    format: json
+    fields:
+      - name: contact
+        label: Contact Information
+        type: object
+        fields:
+          - name: email
+            label: Email
+            type: string
+          - name: instagram
+            label: Instagram
+            type: string
+          - name: location
+            label: Location
+            type: string
+      - name: socials
+        label: Social Media
+        type: object
+        list: true
+        fields:
+          - name: n
+            label: Platform Name
+            type: string
+          - name: h
+            label: Display Name
+            type: string
+          - name: u
+            label: Profile URL
+            type: string
 
 media:
   input: images/projects
