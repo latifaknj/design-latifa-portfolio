@@ -60,6 +60,18 @@ content:
           multiple: { max: 12 }
           unique: true
 
+          const ME={
+  bio:"...",
+  philosophy:"...",
+  experience:[...],
+  software:[...],
+  interests:[...],
+  contact:{...},
+  socials:[...],
+  collabs:[...],
+  note:"..."
+};
+
 media:
   input: images/projects
   output: /images/projects
