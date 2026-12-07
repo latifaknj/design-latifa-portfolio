@@ -11,7 +11,31 @@
     "objective": "Creating a consistent visual identity.",
     "process": "Research, concept development, and design.",
     "outcome": "A cohesive brand identity.",
-    "tools": "Adobe Illustrator, Photoshop",
-    "images": []
+    "tools": "Adobe Illustrator, Photoshop"
+  },
+  {
+    "slug": "\tfashion-branding-concept",
+    "name": "\tFashion Branding Concept",
+    "cat": "Branding",
+    "year": "2021",
+    "role": "Graphic Designer",
+    "client": "Self-initiated Project",
+    "desc": "An independent branding exploration focused on developing a cohesive visual identity for a contemporary fashion brand, including promotional materials and social media campaign designs.",
+    "overview": "A self-initiated fashion branding project exploring the visual identity of a contemporary fashion brand. The project focuses on creating a cohesive visual direction through promotional graphics, campaign visuals, and social media content.",
+    "objective": "To develop a consistent and appealing visual identity for a fashion brand while exploring creative ways to communicate its products, collections, and promotional campaigns through digital design.",
+    "process": "The creative process involved exploring visual references, developing a fashion-oriented aesthetic, and experimenting with typography, color combinations, and image compositions. Each design was created to maintain visual consistency while communicating different campaign messages, including new collections, limited editions, and promotional offers.",
+    "outcome": "A collection of cohesive fashion promotional designs featuring campaign announcements, product highlights, and social media visuals. The final outcome demonstrates the application of visual consistency and creative direction across multiple digital design materials.",
+    "tools": "canva",
+    "images": [
+      "/images/projects/row-1-column-1.png",
+      "/images/projects/row-1-column-2.png",
+      "/images/projects/row-1-column-3.png",
+      "/images/projects/row-2-column-1.png",
+      "/images/projects/row-2-column-2.png",
+      "/images/projects/row-2-column-3.png",
+      "/images/projects/row-3-column-1.png",
+      "/images/projects/row-3-column-2.png",
+      "/images/projects/row-3-column-3.png"
+    ]
   }
 ]
