@@ -57,10 +57,11 @@ content:
         label: Project Gallery
         type: image
         options:
-          multiple: { max: 12 }
+          multiple:
+            max: 12
           unique: true
 
-          - name: about
+  - name: about
     label: About Me
     type: file
     path: content/about.json
@@ -139,4 +140,3 @@ content:
 media:
   input: images/projects
   output: /images/projects
-
