@@ -292,7 +292,7 @@ function normalizeProjects(items){
 }
 PROJECTS=normalizeProjects(PROJECTS);
 const FEATURED="pure-skn",F=()=>PROJECTS.find(p=>p.slug==FEATURED)||PROJECTS[0];
-const ME={bio:"Biography placeholder. Write a few lines about yourself and how you work.",philosophy:"Design philosophy placeholder. What should your design do for the people who see it?",
+let ME={bio:"Biography placeholder. Write a few lines about yourself and how you work.",philosophy:"Design philosophy placeholder. What should your design do for the people who see it?",
 experience:[{t:"Role or position",o:"Organization",y:"Year – Year"},{t:"Role or position",o:"Organization",y:"Year – Year"}],
 software:["Software name","Software name","Software name","Software name"],interests:["Interest","Interest","Interest","Interest"],
 contact:{email:"email@placeholder.com",instagram:"@instagram-handle",location:"City, Country"},
@@ -434,19 +434,63 @@ function route(){const h=(location.hash||"#home").slice(1),p=PROJECTS.find(x=>x.
  document.title=(p?p.name+" — ":"")+"design.latifa";
  const cf=$("#cf");if(cf)initForm(cf)}
 addEventListener("hashchange",route);
-async function loadProjects(){
+async function loadContent(){
+ // Load portfolio projects from Pages CMS
  try{
   const response=await fetch("./content/projects.json",{cache:"no-store"});
   if(!response.ok)throw new Error("Could not load content/projects.json ("+response.status+")");
   const data=await response.json();
-  if(!Array.isArray(data))throw new Error("projects.json must contain an array of projects");
-  if(data.length)PROJECTS=normalizeProjects(data);
+  const projects=Array.isArray(data)?data:(data.projects||[]);
+  if(Array.isArray(projects)&&projects.length)PROJECTS=normalizeProjects(projects);
  }catch(error){
   console.warn("Using the built-in sample projects because the CMS data could not be loaded:",error);
  }
+
+ // Load About page content from Pages CMS
+ try{
+  const response=await fetch("./content/about.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Could not load content/about.json ("+response.status+")");
+  const raw=await response.json();
+  const data=raw.about||raw;
+  ME={
+   ...ME,
+   ...data,
+   bio:data.bio||data.biography||ME.bio,
+   philosophy:data.philosophy||data.design_philosophy||ME.philosophy,
+   experience:Array.isArray(data.experience)?data.experience.map(e=>({t:e.t||e.title||e.role||"",o:e.o||e.organization||e.company||"",y:e.y||e.year||e.period||""})):ME.experience,
+   software:Array.isArray(data.software)?data.software:(Array.isArray(data.skills)?data.skills:ME.software),
+   interests:Array.isArray(data.interests)?data.interests:ME.interests,
+   collabs:Array.isArray(data.collabs)?data.collabs:(Array.isArray(data.collaborations)?data.collaborations:ME.collabs),
+   note:data.note||data.personal_note||ME.note
+  };
+ }catch(error){
+  console.warn("Using the built-in About content because content/about.json could not be loaded:",error);
+ }
+
+ // Load Contact page content from Pages CMS
+ try{
+  const response=await fetch("./content/contact.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Could not load content/contact.json ("+response.status+")");
+  const raw=await response.json();
+  const data=raw.contact?raw:{contact:raw};
+  ME={
+   ...ME,
+   contact:{...ME.contact,...(data.contact||{})},
+   socials:Array.isArray(data.socials)?data.socials:ME.socials
+  };
+  // Add Instagram from the contact settings if it is not already listed as a social link.
+  if(ME.contact.instagram&&!ME.socials.some(s=>(s.n||"").toLowerCase()==="instagram")){
+   const handle=String(ME.contact.instagram).replace(/^@/,"");
+   ME.socials=[{n:"Instagram",h:"@"+handle,u:"https://instagram.com/"+handle},...ME.socials];
+  }
+ }catch(error){
+  console.warn("Using the built-in Contact content because content/contact.json could not be loaded:",error);
+ }
+
+ // Render only after all CMS content has been loaded
  route();
 }
-loadProjects();
+loadContent();
 app.addEventListener("click",e=>{const f=e.target.closest("[data-f]"),g=e.target.closest("[data-g]");
  if(f)setFilter(f.dataset.f);
  if(g){const h=location.hash.slice(1),pp=PROJECTS.find(x=>x.slug==h);lb={p:pp,i:+g.dataset.g,n:Math.max(5,pp.images.length)};show();$("#lb").classList.add("on")}});
