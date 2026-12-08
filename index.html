@@ -434,62 +434,65 @@ function route(){const h=(location.hash||"#home").slice(1),p=PROJECTS.find(x=>x.
  document.title=(p?p.name+" — ":"")+"design.latifa";
  const cf=$("#cf");if(cf)initForm(cf)}
 addEventListener("hashchange",route);
-async function loadContent(){
- // Load portfolio projects from Pages CMS
- try{
-  const response=await fetch("./content/projects.json",{cache:"no-store"});
-  if(!response.ok)throw new Error("Could not load content/projects.json ("+response.status+")");
-  const data=await response.json();
-  const projects=Array.isArray(data)?data:(data.projects||[]);
-  if(Array.isArray(projects)&&projects.length)PROJECTS=normalizeProjects(projects);
- }catch(error){
-  console.warn("Using the built-in sample projects because the CMS data could not be loaded:",error);
- }
 
- // Load About page content from Pages CMS
- try{
-  const response=await fetch("./content/about.json",{cache:"no-store"});
-  if(!response.ok)throw new Error("Could not load content/about.json ("+response.status+")");
-  const raw=await response.json();
-  const data=raw.about||raw;
-  ME={
-   ...ME,
-   ...data,
-   bio:data.bio||data.biography||ME.bio,
-   philosophy:data.philosophy||data.design_philosophy||ME.philosophy,
-   experience:Array.isArray(data.experience)?data.experience.map(e=>({t:e.t||e.title||e.role||"",o:e.o||e.organization||e.company||"",y:e.y||e.year||e.period||""})):ME.experience,
-   software:Array.isArray(data.software)?data.software:(Array.isArray(data.skills)?data.skills:ME.software),
-   interests:Array.isArray(data.interests)?data.interests:ME.interests,
-   collabs:Array.isArray(data.collabs)?data.collabs:(Array.isArray(data.collaborations)?data.collaborations:ME.collabs),
-   note:data.note||data.personal_note||ME.note
-  };
- }catch(error){
-  console.warn("Using the built-in About content because content/about.json could not be loaded:",error);
- }
+async function loadContent() {
+  // ABOUT
+  try {
+    const res = await fetch("./content/about.json");
+    if (!res.ok) throw new Error("About JSON not found");
 
- // Load Contact page content from Pages CMS
- try{
-  const response=await fetch("./content/contact.json",{cache:"no-store"});
-  if(!response.ok)throw new Error("Could not load content/contact.json ("+response.status+")");
-  const raw=await response.json();
-  const data=raw.contact?raw:{contact:raw};
-  ME={
-   ...ME,
-   contact:{...ME.contact,...(data.contact||{})},
-   socials:Array.isArray(data.socials)?data.socials:ME.socials
-  };
-  // Add Instagram from the contact settings if it is not already listed as a social link.
-  if(ME.contact.instagram&&!ME.socials.some(s=>(s.n||"").toLowerCase()==="instagram")){
-   const handle=String(ME.contact.instagram).replace(/^@/,"");
-   ME.socials=[{n:"Instagram",h:"@"+handle,u:"https://instagram.com/"+handle},...ME.socials];
+    const raw = await res.json();
+    const data = raw.about || raw;
+
+    ME = {
+      ...ME,
+      ...data,
+      bio: data.bio || ME.bio,
+      philosophy: data.philosophy || ME.philosophy,
+      experience: (data.experience || ME.experience).map(e => ({
+        t: e.t || e.title || e.position || "",
+        o: e.o || e.organization || e.company || "",
+        y: e.y || e.year || e.date || ""
+      })),
+      software: data.software || ME.software,
+      interests: data.interests || ME.interests,
+      collabs: data.collabs || data.collaborations || ME.collabs,
+      note: data.note || ME.note
+    };
+  } catch (err) {
+    console.error("About error:", err);
   }
- }catch(error){
-  console.warn("Using the built-in Contact content because content/contact.json could not be loaded:",error);
- }
 
- // Render only after all CMS content has been loaded
- route();
+  // CONTACT
+  try {
+    const res = await fetch("./content/contact.json");
+    if (!res.ok) throw new Error("Contact JSON not found");
+
+    const raw = await res.json();
+    const data = raw.contact ? raw : { contact: raw };
+
+    ME.contact = {
+      ...ME.contact,
+      ...data.contact
+    };
+
+    ME.socials = data.socials || ME.socials || [];
+
+    if (data.contact.instagram &&
+        !ME.socials.some(s => s.n.toLowerCase() === "instagram")) {
+      ME.socials.push({
+        n: "Instagram",
+        h: data.contact.instagram,
+        u: "https://instagram.com/" + data.contact.instagram.replace("@", "")
+      });
+    }
+  } catch (err) {
+    console.error("Contact error:", err);
+  }
+
+  route();
 }
+
 loadContent();
 app.addEventListener("click",e=>{const f=e.target.closest("[data-f]"),g=e.target.closest("[data-g]");
  if(f)setFilter(f.dataset.f);
